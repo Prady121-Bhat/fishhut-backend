@@ -7,46 +7,62 @@ dotenv.config();
 
 const app = express();
 
-// middleware
+// Middleware
 app.use(cors());
 app.use(express.json());
 
-// connect DB
-mongoose.connect(process.env.MONGO_URI)
+// ============================
+// ✅ MongoDB Connection
+// ============================
+mongoose
+  .connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB Connected"))
-  .catch(err => console.log(err));
+  .catch((err) => console.log(err));
 
-// schema
+// ============================
+// ✅ Product Schema
+// ============================
 const productSchema = new mongoose.Schema({
   name: String,
   img: String,
-  category: String
+  category: String,
 });
 
 const Product = mongoose.model("Product", productSchema);
 
-// routes
+// ============================
+// ✅ Routes
+// ============================
+
+// Root test
+app.get("/", (req, res) => {
+  res.send("Fish Hut API Running 🚀");
+});
 
 // GET all products
-app.get("/api/products", async (req, res) => {
-  const products = await Product.find();
-  res.json(products);
+app.get("/products", async (req, res) => {
+  try {
+    const products = await Product.find();
+    res.json(products);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 // ADD product
-app.post("/api/products", async (req, res) => {
-  const newProduct = new Product(req.body);
-  await newProduct.save();
-  res.json({ message: "Product added" });
+app.post("/products", async (req, res) => {
+  try {
+    const newProduct = new Product(req.body);
+    await newProduct.save();
+    res.json(newProduct);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
-// DELETE product
-app.delete("/api/products/:id", async (req, res) => {
-  await Product.findByIdAndDelete(req.params.id);
-  res.json({ message: "Deleted" });
-});
-
-// start server
+// ============================
+// ✅ Start Server
+// ============================
 const PORT = process.env.PORT || 8004;
 
 app.listen(PORT, () => {
